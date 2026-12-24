@@ -229,7 +229,7 @@ def content_text(msg):
     return c or ""
 
 
-def ask(client, search, item, model, mode, variant, temperature, engine, fix=None):
+def ask(client, search, item, model, mode, variant, temperature, engine, fix=None, max_tokens=None):
     system, user = SYSTEM, user_prompt(item, variant)
     if fix:
         if fix.get("system"):
@@ -241,6 +241,8 @@ def ask(client, search, item, model, mode, variant, temperature, engine, fix=Non
     if temperature is not None:
         body["temperature"] = temperature
     params = {"temperature": temperature}
+    if max_tokens:
+        body["max_tokens"] = params["max_tokens"] = max_tokens
     if mode == "native-search":
         body["tools"] = [{"type": "openrouter:web_search", "parameters": {"engine": engine}}]
         params["engine"] = engine
@@ -365,6 +367,7 @@ def main():
     ap.add_argument("--out", help="output folder (default: the study's runs/<date>/)")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--max-cost", type=float, help="stop starting new calls after this many USD")
+    ap.add_argument("--max-tokens", type=int, help="limit on the tokens one reply may use (default: the provider's)")
     ap.add_argument("--dry-run", action="store_true", help="fake model and search; no network, no key")
     ap.add_argument("--fix", help="fixes/<id>: model-side fix to apply (system prompt and/or reference material); "
                     "omit for the baseline")
@@ -486,7 +489,7 @@ def main():
         t0 = time.time()
         try:
             text, s, usage, served, provider, params = ask(client, search, it, m, mode, v, args.temperature,
-                                                           args.engine, fix)
+                                                           args.engine, fix, args.max_tokens)
             answer, declined = extract(it, text)
             outcome, sc, matched = score.grade_item(it, {"answer": answer, "declined": declined}, None)
             rec.update(served_model=served, provider=provider, params=params, answer=answer, declined=declined,
