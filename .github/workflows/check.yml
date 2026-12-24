@@ -32,4 +32,6 @@ jobs:
           python3 scripts/openrouter_run.py --study /tmp/example-study --dry-run
           python3 scripts/analyze_study.py /tmp/example-study
           python3 scripts/check_interventions.py /tmp/example-study --dry-run
+      - name: Cost check dry run
+        run: python3 scripts/cost_check.py --out /tmp/cost-check --dry-run
       - run: python3 scripts/export_hf.py --out build/hf
